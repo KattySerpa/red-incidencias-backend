@@ -1,0 +1,2 @@
+-- Baseline vacío para Flyway (deshabilitado en dev)
+-- Cuando se use PostgreSQL en prod, crear aquí los DDL explícitos.
