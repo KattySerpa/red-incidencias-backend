@@ -25,10 +25,11 @@ public class DataInitializer {
     CommandLineRunner seedUsers() {
         return args -> {
             createIfNotExists("admin", "Administrador", RolUsuario.ADMIN, "admin123");
-            createIfNotExists("jefe1", "Jefe Operaciones", RolUsuario.JEFE_OPERACIONES, "jefe123");
-            createIfNotExists("jefe", "Jefe Operaciones", RolUsuario.JEFE_OPERACIONES, "jefe123");
+            createIfNotExists("jefe1", "Jefe Operaciones", RolUsuario.JEFE, "jefe123");
+            createIfNotExists("jefe", "Jefe Operaciones", RolUsuario.JEFE, "jefe123");
             createIfNotExists("tec1", "Tecnico Uno", RolUsuario.TECNICO, "tec123");
             createIfNotExists("visor1", "Usuario Visor", RolUsuario.VISOR, "visor123");
+            createIfNotExists("katty", "Usuario Katty", RolUsuario.TECNICO, "katty123");
 
             // Zonas de ejemplo
             if (zonaRepository.count() == 0) {
@@ -39,13 +40,13 @@ public class DataInitializer {
             }
 
             // Asociar zonas al jefe1 y jefe
-            usuarioRepository.findByEmail("jefe1").ifPresent(jefe -> {
+            usuarioRepository.findByUsername("jefe1").ifPresent(jefe -> {
                 var zonas = new java.util.HashSet<Zona>(zonaRepository.findAll());
                 jefe.setZonas(zonas);
                 usuarioRepository.save(jefe);
                 log.info("Zonas asociadas a jefe1: {} zonas", zonas.size());
             });
-            usuarioRepository.findByEmail("jefe").ifPresent(jefe -> {
+            usuarioRepository.findByUsername("jefe").ifPresent(jefe -> {
                 var zonas = new java.util.HashSet<Zona>(zonaRepository.findAll());
                 jefe.setZonas(zonas);
                 usuarioRepository.save(jefe);
@@ -55,7 +56,7 @@ public class DataInitializer {
     }
 
     private void createIfNotExists(String username, String nombre, RolUsuario rol, String rawPassword) {
-        usuarioRepository.findByEmail(username).ifPresentOrElse(u -> {}, () -> {
+        usuarioRepository.findByUsername(username).ifPresentOrElse(u -> {}, () -> {
             Usuario u = new Usuario();
             u.setUsername(username);
             u.setNombreCompleto(nombre);

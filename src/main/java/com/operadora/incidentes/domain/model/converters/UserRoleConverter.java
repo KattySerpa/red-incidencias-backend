@@ -11,7 +11,7 @@ public class UserRoleConverter implements AttributeConverter<RolUsuario, String>
         if (attribute == null) return null;
         return switch (attribute) {
             case ADMIN -> "admin";
-            case JEFE_OPERACIONES -> "jefe";
+            case JEFE -> "jefe";
             case TECNICO -> "tecnico";
             case VISOR -> "visor";
         };
@@ -22,7 +22,7 @@ public class UserRoleConverter implements AttributeConverter<RolUsuario, String>
         if (dbData == null) return null;
         return switch (dbData) {
             case "admin" -> RolUsuario.ADMIN;
-            case "jefe" -> RolUsuario.JEFE_OPERACIONES;
+            case "jefe" -> RolUsuario.JEFE;
             case "tecnico" -> RolUsuario.TECNICO;
             case "visor" -> RolUsuario.VISOR;
             default -> throw new IllegalArgumentException("Rol desconocido: " + dbData);

@@ -117,36 +117,62 @@ public class IncidenciaService {
         var nuevo = req.nuevoEstado();
         var actual = i.getEstado();
 
-        // Validar flujo
-        if (actual == EstadoIncidencia.ABIERTO && nuevo != EstadoIncidencia.EN_PROGRESO)
-            throw new BadRequestException("ABIERTO -> EN_PROGRESO es la única transición válida");
-
-        if (actual == EstadoIncidencia.EN_PROGRESO && nuevo != EstadoIncidencia.RESUELTO)
-            throw new BadRequestException("EN_PROGRESO -> RESUELTO es la única transición válida");
-
-        if (actual == EstadoIncidencia.RESUELTO && nuevo != EstadoIncidencia.CERRADO)
-            throw new BadRequestException("RESUELTO -> CERRADO es la única transición válida");
-
-        if (actual == EstadoIncidencia.CERRADO)
-            throw new BadRequestException("Una incidencia cerrada no puede cambiar de estado");
-
-        // Regla: solo el técnico asignado puede EN_PROGRESO -> RESUELTO
+        // Validar transiciones permitidas
+        boolean transicionValida = false;
+        
+        // ABIERTO -> EN_PROGRESO (asignación por JEFE)
+        if (actual == EstadoIncidencia.ABIERTO && nuevo == EstadoIncidencia.EN_PROGRESO) {
+            transicionValida = true;
+        }
+        
+        // EN_PROGRESO -> RESUELTO (resolución por técnico asignado)
         if (actual == EstadoIncidencia.EN_PROGRESO && nuevo == EstadoIncidencia.RESUELTO) {
             if (i.getTecnicoAsignado() == null || !i.getTecnicoAsignado().getId().equals(actorId)) {
                 throw new ForbiddenException("Solo el técnico asignado puede marcar como RESUELTO");
             }
+            transicionValida = true;
+        }
+        
+        // RESUELTO -> EN_PROGRESO (reapertura por JEFE)
+        if (actual == EstadoIncidencia.RESUELTO && nuevo == EstadoIncidencia.EN_PROGRESO) {
+            transicionValida = true;
+        }
+        
+        // RESUELTO -> CERRADO (cierre final por JEFE, opcional)
+        if (actual == EstadoIncidencia.RESUELTO && nuevo == EstadoIncidencia.CERRADO) {
+            transicionValida = true;
+        }
+        
+        if (actual == EstadoIncidencia.CERRADO) {
+            throw new BadRequestException("Una incidencia cerrada no puede cambiar de estado");
+        }
+        
+        if (!transicionValida) {
+            throw new BadRequestException("Transición no válida: " + actual + " -> " + nuevo);
         }
 
-        // Regla: cierre requiere hora_inicio y hora_cierre
-        if (nuevo == EstadoIncidencia.CERRADO) {
+        // Manejo de fechas según el estado
+        if (nuevo == EstadoIncidencia.RESUELTO) {
+            // Al resolver, registrar horaInicio si viene en el request y no existe
+            if (req.horaInicio() != null && i.getHoraInicio() == null) {
+                i.setHoraInicio(req.horaInicio());
+            }
+            // Al resolver, registrar horaCierre si viene en el request
+            if (req.horaCierre() != null) {
+                i.setHoraCierre(req.horaCierre());
+            }
+        } else if (nuevo == EstadoIncidencia.CERRADO) {
+            // Cierre definitivo requiere ambas fechas
             if (req.horaInicio() == null || req.horaCierre() == null) {
                 throw new BadRequestException("Para cerrar: horaInicio y horaCierre son obligatorias");
             }
             i.setHoraInicio(req.horaInicio());
             i.setHoraCierre(req.horaCierre());
         } else {
-            // si viene horaInicio en transiciones anteriores, se puede registrar
-            if (req.horaInicio() != null && i.getHoraInicio() == null) i.setHoraInicio(req.horaInicio());
+            // Otras transiciones: solo registrar horaInicio si viene y no existe
+            if (req.horaInicio() != null && i.getHoraInicio() == null) {
+                i.setHoraInicio(req.horaInicio());
+            }
         }
 
         i.setEstado(nuevo);

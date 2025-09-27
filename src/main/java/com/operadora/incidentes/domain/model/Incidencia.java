@@ -53,8 +53,18 @@ public class Incidencia {
     @Builder.Default
     private OffsetDateTime creadoEn = OffsetDateTime.now();
 
-    @Column
+    @Column(nullable = false, name = "actualizado_en")
     private OffsetDateTime actualizadoEn;
+
+    @PrePersist
+    public void onCreate() {
+        if (this.creadoEn == null) {
+            this.creadoEn = OffsetDateTime.now();
+        }
+        if (this.actualizadoEn == null) {
+            this.actualizadoEn = OffsetDateTime.now();
+        }
+    }
 
     @PreUpdate
     public void onUpdate() {

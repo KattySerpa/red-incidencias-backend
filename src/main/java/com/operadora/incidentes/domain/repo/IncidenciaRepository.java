@@ -10,4 +10,6 @@ import java.util.List;
 public interface IncidenciaRepository extends JpaRepository<Incidencia, Long> {
     Optional<Incidencia> findByCodigo(String codigo);
     List<Incidencia> findByCreadoEnBetween(OffsetDateTime desde, OffsetDateTime hasta);
+    // Avoid LazyInitializationException: let Spring Data generate the proper join to filter by zona id
+    List<Incidencia> findByAntena_Zona_Id(Long zonaId);
 }

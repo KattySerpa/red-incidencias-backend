@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
@@ -22,12 +23,23 @@ public class DbUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Usuario u = usuarioRepository.findByUsername(username)
+        // Buscar por username (que contiene el email) case-insensitive
+        Usuario u = usuarioRepository.findByUsernameIgnoreCase(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
         if (!u.isActivo()) {
-            throw new UsernameNotFoundException("Usuario inactivo: " + username);
+            throw new DisabledException("Usuario inactivo: " + username);
         }
-        Collection<? extends GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + u.getRol().name()));
-        return new User(u.getUsername(), u.getHashPassword(), authorities);
+        // Mapear rol con normalización JEFE_OPERACIONES -> JEFE para compatibilidad
+        String roleName = u.getRol().name().equals("JEFE_OPERACIONES") ? "JEFE" : u.getRol().name();
+        Collection<? extends GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + roleName));
+        return new User(resolveEmail(u), u.getHashPassword(), authorities);
+    }
+
+    private String resolveEmail(Usuario u) {
+        // Usuario tiene el email mapeado como 'username'
+        if (u.getUsername() == null || u.getUsername().isBlank()) {
+            throw new IllegalStateException("Usuario sin email");
+        }
+        return u.getUsername().toLowerCase();
     }
 }

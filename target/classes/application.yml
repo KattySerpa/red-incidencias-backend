@@ -42,3 +42,9 @@ logging:
 # Directorio local para almacenar evidencias (creado automáticamente si no existe)
 storage:
   evidence-dir: uploads
+
+#powershell setx JWT_SECRET "p3ru-Operadora-Prod-Secret-2025-09-20-XXXXX-XXXXX-XXXX"
+app:
+  jwt:
+    secret: ${JWT_SECRET:p3ru-Operadora-Prod-Secret-2025-09-20-XXXXX-XXXXX-XXXX}
+    expiration-minutes: 30

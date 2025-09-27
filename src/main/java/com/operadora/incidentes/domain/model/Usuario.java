@@ -26,7 +26,6 @@ public class Usuario {
     // Mapear 'username' de la app al campo 'email' de la BD (CITEXT UNIQUE)
     // Indicamos citext explícito y tipo JDBC OTHER para que pase la validación de esquema
     @Column(name = "email", nullable = false, unique = true, columnDefinition = "citext")
-    @JdbcTypeCode(SqlTypes.OTHER)
     private String username;
 
     // Mapear 'nombreCompleto' al campo 'nombre'
@@ -35,7 +34,6 @@ public class Usuario {
 
     @Convert(converter = UserRoleConverter.class)
     @Column(name = "rol", nullable = false, columnDefinition = "user_role")
-    @JdbcTypeCode(SqlTypes.OTHER)
     private RolUsuario rol;
 
     @Column(name = "hash_password", nullable = false)

@@ -3,6 +3,7 @@ package com.operadora.incidentes.web.controller;
 import com.operadora.incidentes.domain.model.Usuario;
 import com.operadora.incidentes.domain.model.enums.RolUsuario;
 import com.operadora.incidentes.domain.repo.UsuarioRepository;
+import com.operadora.incidentes.web.dto.admin.UserResp;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
@@ -26,8 +27,9 @@ public class UsuarioController {
     }
 
     @GetMapping("/me")
-    public Usuario me(Authentication authentication) {
+    public UserResp me(Authentication authentication) {
         var username = authentication.getName();
-        return usuarioRepository.findByUsername(username).orElseThrow();
+        Usuario usuario = usuarioRepository.findByUsernameIgnoreCase(username).orElseThrow();
+        return UserResp.from(usuario);
     }
 }

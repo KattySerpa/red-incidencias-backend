@@ -8,5 +8,6 @@ import java.time.OffsetDateTime;
 public record CambioEstadoReq(
         @NotNull EstadoIncidencia nuevoEstado,
         OffsetDateTime horaInicio,
-        OffsetDateTime horaCierre
+        OffsetDateTime horaCierre,
+        String detalle
 ) {}
